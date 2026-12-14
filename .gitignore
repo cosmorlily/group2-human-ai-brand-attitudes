@@ -1,0 +1,8 @@
+# raw data with participant identifiers - never commit
+CleanedVersion.csv
+UntouchedVersionResults.csv
+*.qsf
+.venv/
+__pycache__/
+.DS_Store
+.Rhistory
