@@ -148,12 +148,11 @@ PDF versions for the paper are in `output/`.
 ## Open questions for Wednesday
 
 - [ ] **One- or two-sided p for H1?** The preregistration is directional, but the data point the other way for credibility. Two-sided is safer. Both are reported.
-- [ ] **Main sample N = 114 or N = 120?** The attention-check exclusion wasn't preregistered. Results are identical either way.
 - [ ] **Do we include the moderation in the paper?** It was preregistered as exploratory, so we could report it in a short paragraph.
 - [ ] **Method differences from the R version:**
   - The mediation path p-values come from OLS. lavaan uses bootstrap standard errors, so its p-values may differ slightly. Point estimates and the bootstrap CI for the indirect effect follow the same logic.
   - The Fisher test runs on answers 1 vs. 4, because scipy only does 2×2 tables. The chi-square covers the full answer table.
-- [ ] Small fix in `Group2DataAnalysis_v2.Rmd`, section 4: the comment says "Human-AI labels: 5". It should be **55**.
+  
 
 ---
 
