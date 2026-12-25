@@ -149,22 +149,58 @@ print(pd.crosstab(df["condition"], df["ManipulationCheck"],
                   rownames=["Condition"], colnames=["Answer"]))
 print(pd.crosstab(df["condition"], df["ManipPass"], rownames=["Condition"], colnames=["Passed"]))
 # Did the answers differ by condition? A small p means participants noticed which
-# label they saw -> manipulation worked. R's fisher.test() handles the full r x c
-# table; scipy only does 2 x 2, so the Fisher test uses the two label answers
-# (1 = "AI generated, human edited" vs 4 = "human created, AI refined"), and a
-# chi-square test covers the full answer table.
-ct = pd.crosstab(df["condition"], df["ManipulationCheck"])[[1, 4]]
-_, p_fisher = stats.fisher_exact(ct.values)
-chi2, p_chi, dof, _ = stats.chi2_contingency(pd.crosstab(df["condition"], df["ManipulationCheck"]))
-print(f"Fisher exact (answer 1 vs 4 x condition): p = {p_fisher:.2e}")
-print(f"Chi-square (answer x condition): chi2({dof}) = {chi2:.2f}, p = {p_chi:.2e}")
+# label they saw -> manipulation worked.
+# Main test = Fisher's exact test on the full 2 x 4 table (condition x answer),
+# identical to R's fisher.test(table(raw$IV_factor, raw$ManipulationCheck)).
+# Fisher, not chi-square, because several cells are tiny (e.g. 1, 0, 3) and the
+# chi-square approximation is unreliable when expected counts are < 5.
+# scipy's fisher_exact only does 2 x 2, so the 2 x c version is computed below by
+# enumerating every table with the same row and column totals.
+# Chi-square is printed only as a cross-check; df = (2 - 1) x (4 - 1) = 3.
+from math import comb
+from itertools import product
+
+
+def fisher_exact_2xc(table):
+    """Exact Fisher test for a 2 x c table (same p-value as R's fisher.test)."""
+    table = np.asarray(table, dtype=int)
+    cols, r1 = table.sum(axis=0), table[0].sum()
+    denom = comb(int(table.sum()), int(r1))
+
+    def prob(row):
+        num = 1
+        for c, a in zip(cols, row):
+            num *= comb(int(c), int(a))
+        return num / denom
+
+    p_obs = prob(table[0])
+    p_val = 0.0
+    for row in product(*[range(int(c) + 1) for c in cols[:-1]]):
+        last = r1 - sum(row)
+        if 0 <= last <= cols[-1]:
+            pr = prob((*row, last))
+            if pr <= p_obs * (1 + 1e-7):   # same tolerance as R
+                p_val += pr
+    return min(p_val, 1.0)
+
+
+answer_tbl = pd.crosstab(df["condition"], df["ManipulationCheck"])
+p_fisher = fisher_exact_2xc(answer_tbl.values)
+chi2, p_chi, dof, expected = stats.chi2_contingency(answer_tbl)
+print(f"Fisher exact (condition x answer, 2 x {answer_tbl.shape[1]}): p = {p_fisher:.2e}")
+print(f"  cross-check: chi2({dof}) = {chi2:.2f}, p = {p_chi:.2e}; "
+      f"{(expected < 5).sum()} of {expected.size} cells have expected count < 5")
 
 df_mc = df[df["ManipPass"]].copy()
 print(f"Robustness sample (passed manipulation check): N = {len(df_mc)}")
 print(df_mc["condition"].value_counts().sort_index().to_string())
 
 # RESULT: the manipulation worked. Answers depend strongly on the condition
-#   (chi2(3) = 83.84, p < .001; Fisher on answers 1 vs 4: p < .001).
+#   (Fisher's exact test, 2 x 4 condition x answer table: p < .001 [1.5e-22]).
+#   Chi-square cross-check agrees (chi2(3) = 83.84, p < .001), but 4 of 8 cells
+#   have expected counts < 5, so Fisher is the test to report (as in the Rmd).
+#   The percentages below are pass rates per condition (2 groups); the test itself
+#   compares all 4 answer options -> df = (2 - 1) x (4 - 1) = 3.
 #   AI-Human: 52 of 59 (88%) correctly chose "AI generated, human edited".
 #   Human-AI: 47 of 55 (85%) correctly chose "human created, AI refined".
 #   Pass rates do not differ between conditions, so dropping the 15 who failed

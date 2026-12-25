@@ -41,8 +41,8 @@ Passed     False  True
 Condition              
 AI-Human       7     52
 Human-AI       8     47
-Fisher exact (answer 1 vs 4 x condition): p = 1.86e-22
-Chi-square (answer x condition): chi2(3) = 83.84, p = 4.61e-18
+Fisher exact (condition x answer, 2 x 4): p = 1.47e-22
+  cross-check: chi2(3) = 83.84, p = 4.61e-18; 4 of 8 cells have expected count < 5
 Robustness sample (passed manipulation check): N = 99
 condition
 AI-Human    52

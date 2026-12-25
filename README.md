@@ -18,7 +18,7 @@ Section 7 (descriptives) is left for Selin. The script has an empty placeholder 
 
 | | Result |
 |---|---|
-| Manipulation check | ✅ Worked. 87% picked the label they saw (χ²(3) = 83.84, p < .001) |
+| Manipulation check | ✅ Worked. 87% picked the label they saw (Fisher's exact test, p < .001) |
 | **H1** Human-AI → more positive brand attitude | ❌ **Not supported.** 5.01 vs 4.99, p = .944, d = 0.01 |
 | **H2** Mediation through credibility | ❌ **Not supported.** Indirect effect = −0.25, 95% CI [−0.78, 0.21] |
 | Robustness (N = 99) | Same conclusions |
@@ -54,7 +54,10 @@ The attention-check exclusion was **not preregistered**. The preregistration onl
 | AI-Human (n = 59) | **52** | 1 | 3 | 3 | 88% |
 | Human-AI (n = 55) | 3 | 0 | **47** | 5 | 85% |
 
-Answers depend strongly on condition (χ²(3) = 83.84, p < .001), so participants noticed the label. Pass rates are similar in both groups, so dropping the 15 who failed keeps the groups balanced.
+Answers depend strongly on condition (Fisher's exact test on the 2 × 4 condition × answer table, p < .001), so participants noticed the label. Pass rates are similar in both groups, so dropping the 15 who failed keeps the groups balanced.
+
+- **Why Fisher:** 4 of the 8 cells have expected counts below 5 (e.g. only 1 person chose "human, no AI"). The chi-square approximation is unreliable in that case, and Fisher's exact test is not. This is the same test as `fisher.test()` in the Rmd.
+- **Chi-square as cross-check only:** χ²(3) = 83.84, p < .001, same conclusion. The 3 degrees of freedom come from the full answer table: (2 conditions − 1) × (4 answer options − 1) = 3. The 88% / 85% are pass rates per condition, a summary of that table, not the table the test uses.
 
 ---
 
@@ -151,8 +154,7 @@ PDF versions for the paper are in `output/`.
 - [ ] **Do we include the moderation in the paper?** It was preregistered as exploratory, so we could report it in a short paragraph.
 - [ ] **Method differences from the R version:**
   - The mediation path p-values come from OLS. lavaan uses bootstrap standard errors, so its p-values may differ slightly. Point estimates and the bootstrap CI for the indirect effect follow the same logic.
-  - The Fisher test runs on answers 1 vs. 4, because scipy only does 2×2 tables. The chi-square covers the full answer table.
-  
+  - Fisher's exact test: scipy only does 2×2 tables, so the script computes the 2×4 version itself. It gives the same p-value as R's `fisher.test()`.
 
 ---
 
